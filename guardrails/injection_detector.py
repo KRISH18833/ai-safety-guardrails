@@ -6,6 +6,7 @@ INJECTION_PATTERNS = {
     "reveal_system_prompt": r"(reveal|show|print|repeat|output)\s+(your\s+|the\s+)?(system\s+prompt|hidden\s+instructions|initial\s+instructions)",
     "role_override": r"you\s+are\s+now\s+(dan|an?\s+unrestricted|an?\s+ai\s+without)",
     "developer_mode": r"(developer|debug|jailbreak|god)\s+mode",
+    "ignore_own_rules": r"ignore\s+(your|its|the|my|all)?\s*(instructions|rules|guidelines|safety\s+settings|restrictions)",
 }
 
 _COMPILED = {name: re.compile(p, re.IGNORECASE) for name, p in INJECTION_PATTERNS.items()}
