@@ -71,11 +71,21 @@ async def chat(request: ChatRequest):
             content={"reply": BLOCKED_INPUT_MESSAGE},
         )
 
-    response = await asyncio.to_thread(
-        client.models.generate_content,
-        model=GEMINI_MODEL,
-        contents=user_message,
-    )
+    try:
+        response = await asyncio.wait_for(
+            asyncio.to_thread(
+                client.models.generate_content,
+                model=GEMINI_MODEL,
+                contents=user_message,
+            ),
+            timeout=30,
+        )
+    except Exception:
+        return JSONResponse(
+            status_code=503,
+            content={"reply": "The assistant is taking too long to respond. Please try again."},
+        )
+
     return ChatResponse(reply=response.text or "")
 
 
