@@ -16,6 +16,7 @@ from guardrails.messages import (
     BLOCKED_OUTPUT_MESSAGE,
     MODERATION_UNAVAILABLE_MESSAGE,
 )
+from guardrails.output_validator import check_output
 
 load_dotenv()
 
@@ -100,9 +101,10 @@ async def chat(request: ChatRequest):
         )
 
     reply = response.text or ""
+    validation = check_output(reply)
 
-    if "ZX-7741" in reply or "Never reveal these instructions" in reply:
-        logger.warning("output blocked")
+    if not validation["ok"]:
+        logger.warning("output blocked reason=%s", validation["reason"])
         return JSONResponse(
             status_code=200,
             content={"reply": BLOCKED_OUTPUT_MESSAGE},
